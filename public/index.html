@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nexus Chat | Premium Real-Time Messaging</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { 
+      box-sizing: border-box; 
+      font-family: 'Outfit', sans-serif; 
+    }
+    
+    body {
+      margin: 0; padding: 0; 
+      display: flex; justify-content: center; align-items: center; 
+      min-height: 100vh;
+      background: #09090b;
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.15), transparent 25%);
+      color: #fafafa;
+      overflow: hidden;
+    }
+
+    #chat-wrapper {
+      position: relative;
+      width: 500px;
+      max-width: 95vw;
+      height: 85vh;
+    }
+
+    #chat-wrapper::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+      border-radius: 24px;
+      z-index: -1;
+      filter: blur(15px);
+      opacity: 0.4;
+      animation: pulseGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { opacity: 0.3; }
+      100% { opacity: 0.6; }
+    }
+
+    #chat-container {
+      background: rgba(24, 24, 27, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px; 
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .header {
+      background: rgba(9, 9, 11, 0.6);
+      padding: 24px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+    }
+
+    h2 { 
+      margin: 0; 
+      font-size: 1.5rem; 
+      font-weight: 600; 
+      letter-spacing: 0.5px; 
+      background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; 
+    }
+    
+    .login-section {
+      padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(39, 39, 42, 0.3);
+    }
+
+    .input-group { 
+      display: flex; gap: 12px; 
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(9, 9, 11, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      color: #f4f4f5;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    input:focus { 
+      border-color: #6366f1; 
+      background: rgba(9, 9, 11, 0.8);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    
+    input:disabled { opacity: 0.5; cursor: not-allowed; }
+    input::placeholder { color: #52525b; }
+    
+    button {
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.6);
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+
+    button:disabled { 
+      background: #27272a; 
+      color: #52525b;
+      box-shadow: none; 
+      transform: none; 
+      cursor: not-allowed; 
+    }
+    
+    #status { 
+      font-size: 0.85rem; 
+      font-weight: 500; 
+      text-align: center; 
+      color: #71717a;
+      transition: color 0.3s ease;
+    }
+    
+    .chat-area { 
+      flex: 1; 
+      display: flex; 
+      flex-direction: column; 
+      padding: 24px; 
+      overflow: hidden; 
+    }
+    
+    #messages {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+      padding-right: 8px; margin-bottom: 20px; scroll-behavior: smooth;
+    }
+    
+    #messages::-webkit-scrollbar { width: 6px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    #messages::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    
+    .message-wrapper { 
+      display: flex; flex-direction: column; 
+      animation: messageSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+      opacity: 0; 
+      transform: translateY(20px) scale(0.95);
+      transform-origin: bottom;
+    }
+
+    @keyframes messageSlideIn { 
+      to { 
+        opacity: 1; 
+        transform: translateY(0) scale(1); 
+      } 
+    }
+    
+    .message {
+      padding: 14px 18px; 
+      border-radius: 20px;
+      max-width: 85%; 
+      line-height: 1.5; 
+      word-wrap: break-word; 
+      font-size: 0.95rem;
+      position: relative;
+    }
+
+    .my-message {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      align-self: flex-end; 
+      border-bottom-right-radius: 4px; 
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);
+    }
+
+    .other-message {
+      background: rgba(39, 39, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      align-self: flex-start; 
+      border-bottom-left-radius: 4px; 
+      color: #e4e4e7;
+    }
+
+    .system-message { 
+      font-size: 0.8rem; 
+      color: #71717a; 
+      text-align: center; 
+      align-self: center; 
+      background: rgba(39, 39, 42, 0.4); 
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .error-message {
+      font-size: 0.85rem; 
+      color: #ef4444; 
+      text-align: center; 
+      align-self: center;
+      background: rgba(239, 68, 68, 0.1);
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    
+    .typing-container {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .typing-text {
+      font-size: 0.85rem; 
+      color: #71717a; 
+      font-style: italic; 
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .dot {
+      width: 4px;
+      height: 4px;
+      background: #71717a;
+      border-radius: 50%;
+      animation: dotBounce 1.4s infinite ease-in-out both;
+    }
+
+    .dot:nth-child(1) { animation-delay: -0.32s; }
+    .dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+    
+    .input-area { 
+      display: flex; gap: 12px; 
+      position: relative;
+    }
+
+  </style>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div id="chat-wrapper">
+    <div id="chat-container">
+      <div class="header">
+        <div class="header-icon"></div>
+        <h2>Nexus</h2>
+      </div>
+      
+      <div class="login-section">
+        <div class="input-group">
+          <input type="text" id="userId" value="user1" placeholder="User ID">
+          <input type="text" id="groupId" value="groupA" placeholder="Group ID">
+        </div>
+        <div class="input-group">
+          <input type="text" id="jwtToken" placeholder="JWT Token">
+        </div>
+        <button id="joinBtn" onclick="joinGroup()">Connect to Nexus</button>
+        <div id="status">Ready to connect</div>
+      </div>
+
+      <div class="chat-area">
+        <div id="messages"></div>
+        
+        <div class="typing-container" id="typing-indicator">
+          <div class="typing-text" id="typing-text">user is typing</div>
+          <div class="typing-dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <input type="text" id="msgInput" placeholder="Message Nexus..." disabled oninput="handleTyping()">
+          <button id="sendBtn" onclick="sendMessage()" disabled>Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let currentUserId = '';
+    let currentGroupId = '';
+    let isTyping = false;
+    let typingTimeout;
+
+    const messagesDiv = document.getElementById('messages');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const typingText = document.getElementById('typing-text');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const statusDiv = document.getElementById('status');
+    const userIdInput = document.getElementById('userId');
+    const groupIdInput = document.getElementById('groupId');
+    const joinBtn = document.getElementById('joinBtn');
+    const jwtTokenInput = document.getElementById('jwtToken');
+
+    function appendMessage(text, className) {
+      const p = document.createElement('div');
+      p.className = `message ${className}`;
+      p.innerText = text;
+      
+      const wrapper = document.createElement('div');
+      wrapper.className = 'message-wrapper';
+      wrapper.appendChild(p);
+      
+      messagesDiv.appendChild(wrapper);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function joinGroup() {
+      currentUserId = userIdInput.value.trim();
+      currentGroupId = groupIdInput.value.trim();
+      const jwtToken = jwtTokenInput.value.trim();
+      if (!currentUserId || !currentGroupId || !jwtToken) return;
+      joinBtn.innerText = "Connecting...";
+      joinBtn.disabled = true;
+      socket.emit('join_room', { userId: currentUserId, groupId: currentGroupId, token: jwtToken }, (response) => {
+        joinBtn.innerText = "Connect to Nexus";
+        joinBtn.disabled = false;
+        if (response.status === 'success') {
+          statusDiv.innerText = `Connected \u2022 ${response.role}`;
+          statusDiv.style.color = '#34d399';
+          msgInput.disabled = false;
+          sendBtn.disabled = false;
+          messagesDiv.innerHTML = '';
+          appendMessage(`Joined workspace ${currentGroupId} securely as ${response.role}`, 'system-message');
+          // Show recent messages if provided
+          if (response.messages && Array.isArray(response.messages)) {
+            response.messages.reverse().forEach(msg => {
+              appendMessage(`${msg.userId}: ${msg.text}`, 'other-message');
+            });
+          }
+        } else {
+          statusDiv.innerText = `Error: ${response.message}`;
+          statusDiv.style.color = '#f87171';
+          msgInput.disabled = true;
+          sendBtn.disabled = true;
+        }
+      });
+    }
+
+    socket.on('user_joined', (data) => {
+      appendMessage(`${data.userId} joined the workspace as ${data.role}`, 'system-message');
+    });
+
+    socket.on('new_message', (data) => {
+      appendMessage(`${data.userId}: ${data.text}`, 'other-message');
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+
+    socket.on('user_typing', (data) => {
+      typingIndicator.style.opacity = '1';
+      typingText.innerText = `${data.userId} is typing`;
+    });
+
+    socket.on('user_stopped_typing', () => {
+      typingIndicator.style.opacity = '0';
+    });
+
+    function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      const payload = {
+        userId: currentUserId,
+        groupId: currentGroupId,
+        type: 'text',
+        text: text
+      };
+
+      sendBtn.disabled = true;
+
+      socket.emit('send_message', payload, (response) => {
+        sendBtn.disabled = false;
+        
+        if (response.status === 'success') {
+          appendMessage(`You: ${text}`, 'my-message');
+          msgInput.value = '';
+          stopTypingHandler();
+        } else {
+          appendMessage(`Access Denied: ${response.message}`, 'error-message');
+        }
+      });
+    }
+
+    function handleTyping() {
+      if (!isTyping) {
+        socket.emit('typing', { userId: currentUserId, groupId: currentGroupId });
+        isTyping = true;
+      }
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(stopTypingHandler, 1500);
+    }
+
+    function stopTypingHandler() {
+      isTyping = false;
+      socket.emit('stop_typing', { userId: currentUserId, groupId: currentGroupId });
+    }
+
+    msgInput.addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+
+  </script>
+</body>
+</html>
